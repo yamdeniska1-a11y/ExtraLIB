@@ -52,14 +52,18 @@ local Config = {
 	Width = 250,
 	Height = 460,
 	DragSmoothness = 14,
-	DefaultBgImage = "rbxthumb://type=GameIcon&id=9885372266&w=512&h=512",
+	DefaultBgImage = (game.GameId ~= 0)
+		and ("rbxthumb://type=GameIcon&id=" .. tostring(game.GameId) .. "&w=512&h=512")
+		or ("rbxthumb://type=Asset&id=" .. tostring(game.PlaceId) .. "&w=420&h=420"),
 	DefaultBgOpacity = 58,
 	DefaultBgDim = 48,
 }
 
 local BgImagePresets = {
-	{ Name = "Default", Image = "rbxthumb://type=GameIcon&id=9885372266&w=512&h=512" },
-	{ Name = "Alt", Image = "rbxthumb://type=GameThumbnail&id=9885372266&w=480&h=270" },
+	{ Name = "Icon", Image = (game.GameId ~= 0)
+		and ("rbxthumb://type=GameIcon&id=" .. tostring(game.GameId) .. "&w=512&h=512")
+		or ("rbxthumb://type=Asset&id=" .. tostring(game.PlaceId) .. "&w=420&h=420") },
+	{ Name = "Thumb", Image = "rbxthumb://type=GameThumbnail&id=" .. tostring(game.PlaceId) .. "&w=768&h=432" },
 	{ Name = "None", Image = "" },
 }
 
