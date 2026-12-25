@@ -233,13 +233,13 @@ local function Notify(title, message, duration, customColor)
 
 	duration = tonumber(duration) or 4
 	local holder = Instance.new("Frame")
-	holder.Size = UDim2.fromOffset(270, 62)
+	holder.Size = UDim2.fromOffset(270, 58)
 	holder.BackgroundTransparency = 1
 	holder.ClipsDescendants = true
 	holder.Parent = NotifyHost
 
 	local box = Instance.new("Frame")
-	box.Size = UDim2.fromOffset(270, 62)
+	box.Size = UDim2.fromOffset(270, 58)
 	box.Position = UDim2.fromOffset(290, 0)
 	box.BackgroundColor3 = Theme.Background
 	box.BackgroundTransparency = 0
@@ -277,13 +277,12 @@ local function Notify(title, message, duration, customColor)
 	local mLbl = Instance.new("TextLabel")
 	mLbl.BackgroundTransparency = 1
 	mLbl.Position = UDim2.fromOffset(14, 28)
-	mLbl.Size = UDim2.new(1, -24, 0, 26)
+	mLbl.Size = UDim2.new(1, -24, 0, 20)
 	mLbl.Font = Enum.Font.Gotham
 	mLbl.Text = tostring(message or "")
 	mLbl.TextColor3 = Theme.SubText
 	mLbl.TextSize = 11
-	mLbl.TextWrapped = true
-	mLbl.TextYAlignment = Enum.TextYAlignment.Top
+	mLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	mLbl.TextXAlignment = Enum.TextXAlignment.Left
 	mLbl.Parent = box
 
@@ -355,9 +354,13 @@ local function showWelcome()
 	tLbl.TextXAlignment = Enum.TextXAlignment.Left
 	tLbl.Parent = box
 
-	local versionSuffix = ""
-	if Core and Core.VersionInfo and Core.VersionInfo.PlaceVersion then
-		versionSuffix = " • v" .. tostring(Core.VersionInfo.PlaceVersion)
+	local statusText = "v" .. tostring(game.PlaceVersion)
+	if Core then
+		if Core.VersionSupported then
+			statusText = "Version supported • v" .. tostring(game.PlaceVersion)
+		else
+			statusText = "Unsupported version • v" .. tostring(game.PlaceVersion)
+		end
 	end
 
 	local mLbl = Instance.new("TextLabel")
@@ -365,15 +368,16 @@ local function showWelcome()
 	mLbl.Position = UDim2.fromOffset(64, 32)
 	mLbl.Size = UDim2.new(1, -74, 0, 16)
 	mLbl.Font = Enum.Font.Gotham
-	mLbl.Text = Config.Title .. " " .. Config.Badge .. versionSuffix
+	mLbl.Text = statusText
 	mLbl.TextColor3 = Theme.SubText
 	mLbl.TextSize = 11
+	mLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	mLbl.TextXAlignment = Enum.TextXAlignment.Left
 	mLbl.Parent = box
 
 	tween(box, SMOOTH, { Position = UDim2.fromOffset(0, 0) })
 
-	task.delay(5, function()
+	task.delay(4.5, function()
 		if not box.Parent then
 			return
 		end
@@ -673,12 +677,17 @@ ResetBtn.MouseButton1Click:Connect(function()
 	targetPos = clampPosition(Config.SpawnPosition)
 end)
 
-local function unloadGui()
+local function unloadGui(silent)
 	if destroyed then
 		return
 	end
-	playSound("Click")
 	destroyed = true
+	if not silent then
+		playSound("Click")
+		if Core and Core.ShowGoodbye then
+			Core.ShowGoodbye()
+		end
+	end
 	Root.Visible = false
 	for _, fn in ipairs(CleanupCallbacks) do
 		pcall(fn)
@@ -692,7 +701,13 @@ local function unloadGui()
 		ScreenGui:Destroy()
 	end
 	if Core and Core.Sounds and Core.Sounds.Destroy then
-		Core.Sounds.Destroy()
+		if not silent then
+			task.delay(1.2, function()
+				pcall(Core.Sounds.Destroy)
+			end)
+		else
+			Core.Sounds.Destroy()
+		end
 	end
 end
 
@@ -872,9 +887,6 @@ do
 
 	bgInputRef = Lib:CreateTextBox(SettingsDrawer, nil, "Image ID / rbxassetid:// / rbxthumb://", "", order, function(txt)
 		setBackgroundImage(txt)
-		if txt ~= "" then
-			Notify("Background Updated", "Custom background image applied.", 2.5)
-		end
 	end, false); order += 1
 
 	Lib:CreateSlider(SettingsDrawer, "BG Opacity", 0, 100, Config.DefaultBgOpacity, "%", order, function(v)
@@ -916,33 +928,8 @@ timeLabelRef = MainSection:AddStatRow("Time", os.date("%H:%M:%S"))
 dateLabelRef = MainSection:AddStatRow("Date", os.date("%d.%m.%Y"))
 fpsLabelRef = MainSection:AddStatRow("FPS", "0")
 pingLabelRef = MainSection:AddStatRow("Ping", "--")
-MainSection:AddButton("Test Notification", function()
-	Notify("Notification", "All sounds and modules loaded via Core.", 3)
-end)
-MainSection:AddButton("Delete", unloadGui)
-
-local DemoSection = Lib:CreateSection(BodyScroll, "Components", Icons.layers, 3, false)
-local demoToggle = DemoSection:AddToggle("Example Toggle", false, function(state)
-	Notify("Toggle Changed", "State: " .. tostring(state), 2)
-end)
-table.insert(refreshToggles, demoToggle)
-
-DemoSection:AddSlider("Example Slider", 0, 100, 50, "%", function(val)
-
-end)
-
-DemoSection:AddTextBox("Example TextBox", "Type something...", "", function(text, enterPressed)
-	if enterPressed and text ~= "" then
-		Notify("TextBox", "Entered: " .. text, 2.5)
-	end
-end, false)
-
-DemoSection:AddDropdown("Example Mode", { "Legit", "Balanced", "Fast" }, "Balanced", function(choice)
-	Notify("Mode Selected", tostring(choice), 2)
-end)
-
-DemoSection:AddKeybind("Example Keybind", Enum.KeyCode.RightShift, function(key)
-	Notify("Keybind", "Bound to " .. key.Name, 2)
+MainSection:AddButton("Delete", function()
+	unloadGui(false)
 end)
 
 local function setGuiVisible(state)
@@ -971,7 +958,7 @@ track(UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if input.KeyCode == Config.ToggleKey then
 		setGuiVisible(not guiOpen)
 	elseif input.KeyCode == Config.DestroyKey then
-		unloadGui()
+		unloadGui(false)
 	end
 end))
 
