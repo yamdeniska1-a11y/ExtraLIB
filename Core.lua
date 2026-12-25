@@ -34,7 +34,7 @@ local SOUND_CONFIG = {
 if getgenv and getgenv().ExtraCore then
 	pcall(function()
 		if getgenv().ExtraCore.GUI and getgenv().ExtraCore.GUI.Unload then
-			getgenv().ExtraCore.GUI.Unload()
+			getgenv().ExtraCore.GUI.Unload(true)
 		elseif getgenv().ExtraCore.Sounds and getgenv().ExtraCore.Sounds.Destroy then
 			getgenv().ExtraCore.Sounds.Destroy()
 		end
@@ -59,8 +59,8 @@ local function getAlertParent()
 end
 
 local function showFallbackToast(title, message, duration, accentColor)
-	duration = duration or 6
-	accentColor = accentColor or Color3.fromRGB(235, 75, 90)
+	duration = duration or 4
+	accentColor = accentColor or Color3.fromRGB(56, 178, 108)
 
 	local parent = getAlertParent()
 	if not parent then
@@ -81,8 +81,8 @@ local function showFallbackToast(title, message, duration, accentColor)
 
 	local box = Instance.new("Frame")
 	box.AnchorPoint = Vector2.new(1, 1)
-	box.Position = UDim2.new(1, 320, 1, -18)
-	box.Size = UDim2.fromOffset(310, 76)
+	box.Position = UDim2.new(1, 300, 1, -18)
+	box.Size = UDim2.fromOffset(270, 58)
 	box.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
 	box.BorderSizePixel = 0
 	box.Parent = sg
@@ -112,20 +112,19 @@ local function showFallbackToast(title, message, duration, accentColor)
 
 	local mLbl = Instance.new("TextLabel")
 	mLbl.BackgroundTransparency = 1
-	mLbl.Position = UDim2.fromOffset(14, 29)
-	mLbl.Size = UDim2.new(1, -24, 0, 38)
+	mLbl.Position = UDim2.fromOffset(14, 28)
+	mLbl.Size = UDim2.new(1, -24, 0, 20)
 	mLbl.Font = Enum.Font.Gotham
 	mLbl.Text = tostring(message)
 	mLbl.TextColor3 = Color3.fromRGB(180, 180, 195)
 	mLbl.TextSize = 11
-	mLbl.TextWrapped = true
-	mLbl.TextYAlignment = Enum.TextYAlignment.Top
+	mLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	mLbl.TextXAlignment = Enum.TextXAlignment.Left
 	mLbl.Parent = box
 
 	TweenService:Create(
 		box,
-		TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+		TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
 		{ Position = UDim2.new(1, -18, 1, -18) }
 	):Play()
 
@@ -135,8 +134,8 @@ local function showFallbackToast(title, message, duration, accentColor)
 		end
 		local tw = TweenService:Create(
 			box,
-			TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-			{ Position = UDim2.new(1, 320, 1, -18) }
+			TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+			{ Position = UDim2.new(1, 300, 1, -18) }
 		)
 		tw:Play()
 		tw.Completed:Wait()
@@ -166,8 +165,8 @@ local function showConfirmToast(title, message, playSoundFn)
 
 	local box = Instance.new("Frame")
 	box.AnchorPoint = Vector2.new(1, 1)
-	box.Position = UDim2.new(1, 330, 1, -18)
-	box.Size = UDim2.fromOffset(320, 118)
+	box.Position = UDim2.new(1, 320, 1, -18)
+	box.Size = UDim2.fromOffset(290, 102)
 	box.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
 	box.BorderSizePixel = 0
 	box.Parent = sg
@@ -198,7 +197,7 @@ local function showConfirmToast(title, message, playSoundFn)
 	local mLbl = Instance.new("TextLabel")
 	mLbl.BackgroundTransparency = 1
 	mLbl.Position = UDim2.fromOffset(14, 30)
-	mLbl.Size = UDim2.new(1, -24, 0, 44)
+	mLbl.Size = UDim2.new(1, -24, 0, 30)
 	mLbl.Font = Enum.Font.Gotham
 	mLbl.Text = tostring(message)
 	mLbl.TextColor3 = Color3.fromRGB(180, 180, 195)
@@ -210,8 +209,8 @@ local function showConfirmToast(title, message, playSoundFn)
 
 	local btnRow = Instance.new("Frame")
 	btnRow.BackgroundTransparency = 1
-	btnRow.Position = UDim2.fromOffset(14, 80)
-	btnRow.Size = UDim2.new(1, -28, 0, 26)
+	btnRow.Position = UDim2.fromOffset(14, 66)
+	btnRow.Size = UDim2.new(1, -28, 0, 24)
 	btnRow.Parent = box
 
 	local yesBtn = Instance.new("TextButton")
@@ -266,8 +265,8 @@ local function showConfirmToast(title, message, playSoundFn)
 		end
 		local tw = TweenService:Create(
 			box,
-			TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-			{ Position = UDim2.new(1, 330, 1, -18) }
+			TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+			{ Position = UDim2.new(1, 320, 1, -18) }
 		)
 		tw:Play()
 		tw.Completed:Wait()
@@ -304,7 +303,7 @@ local function showConfirmToast(title, message, playSoundFn)
 
 	TweenService:Create(
 		box,
-		TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+		TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
 		{ Position = UDim2.new(1, -18, 1, -18) }
 	):Play()
 
@@ -321,20 +320,20 @@ local function fetchModule(name, url, ...)
 		return game:HttpGet(url, true)
 	end)
 	if not okGet or type(source) ~= "string" or source == "" then
-		return false, nil, string.format("Failed to download %s from URL.", name)
+		return false, nil
 	end
 
-	local fn, compileErr = loadstring(source, name)
+	local fn = loadstring(source, name)
 	if not fn then
-		return false, nil, string.format("Failed to compile %s: %s", name, tostring(compileErr))
+		return false, nil
 	end
 
 	local okRun, result = pcall(fn, table.unpack(args, 1, args.n))
 	if not okRun then
-		return false, nil, string.format("Runtime error in %s: %s", name, tostring(result))
+		return false, nil
 	end
 
-	return true, result, nil
+	return true, result
 end
 
 local Core = {
@@ -343,6 +342,7 @@ local Core = {
 	Sounds = nil,
 	ValidVersion = nil,
 	VersionInfo = nil,
+	VersionSupported = false,
 	UILibrary = nil,
 	GUI = nil,
 }
@@ -362,54 +362,50 @@ function Core.Notify(title, message, duration, color)
 	end
 end
 
+function Core.ShowGoodbye()
+	local lp = Players.LocalPlayer
+	local name = lp and lp.Name or "User"
+	Core.PlaySound("Notification")
+	showFallbackToast("Goodbye, " .. name, "EXTRA V1 unloaded.", 3.5, Color3.fromRGB(235, 75, 90))
+end
+
 if getgenv then
 	getgenv().ExtraCore = Core
 end
 
-local okSound, SoundLoader, errSound = fetchModule("SoundLoader", URLS.SoundLoader)
+local okSound, SoundLoader = fetchModule("SoundLoader", URLS.SoundLoader)
 if not okSound or type(SoundLoader) ~= "table" or type(SoundLoader.Init) ~= "function" then
-	showFallbackToast("EXTRA V1 • Loader Error", errSound or "Invalid SoundLoader module.", 6)
 	return Core
 end
 Core.Sounds = SoundLoader.Init(SOUND_CONFIG)
 
-local okVer, ValidVersion, errVer = fetchModule("ValidVersion", URLS.ValidVersion)
+local okVer, ValidVersion = fetchModule("ValidVersion", URLS.ValidVersion)
 if not okVer or type(ValidVersion) ~= "table" or type(ValidVersion.Check) ~= "function" then
-	Core.PlaySound("Notification")
-	showFallbackToast("EXTRA V1 • Version Error", errVer or "Invalid ValidVersion module.", 6)
 	return Core
 end
 Core.ValidVersion = ValidVersion
 
 local isValid, versionInfo = ValidVersion.Check()
 Core.VersionInfo = versionInfo
+Core.VersionSupported = isValid
 
 if not isValid then
 	Core.PlaySound("Notification")
-	local msg = tostring(versionInfo.Message or "Game version does not match ValidVersion.")
-	msg = msg:gsub("^Load cancelled:%s*", "") .. " Load anyway at your own risk?"
-	local proceed = showConfirmToast(
-		"EXTRA V1 • " .. tostring(versionInfo.Reason or "Version Mismatch"),
-		msg,
-		Core.PlaySound
-	)
+	local verText = string.format("Game v%d • Valid v%s", game.PlaceVersion, tostring(versionInfo.ExpectedVersion or "none"))
+	local proceed = showConfirmToast("Unsupported Version", verText .. "\nLoad anyway at your own risk?", Core.PlaySound)
 	if not proceed then
 		return Core
 	end
 end
 
-local okLib, UILibrary, errLib = fetchModule("UILibrary", URLS.UILibrary)
+local okLib, UILibrary = fetchModule("UILibrary", URLS.UILibrary)
 if not okLib or type(UILibrary) ~= "table" or type(UILibrary.new) ~= "function" then
-	Core.PlaySound("Notification")
-	showFallbackToast("EXTRA V1 • Library Error", errLib or "Invalid UILibrary module.", 6)
 	return Core
 end
 Core.UILibrary = UILibrary
 
-local okGui, GuiAPI, errGui = fetchModule("GUI", URLS.GUI, Core)
+local okGui, GuiAPI = fetchModule("GUI", URLS.GUI, Core)
 if not okGui then
-	Core.PlaySound("Notification")
-	showFallbackToast("EXTRA V1 • GUI Error", errGui or "Failed to load GUI.", 6)
 	return Core
 end
 Core.GUI = GuiAPI
